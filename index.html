@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>An Interactive Guide to Deep Learning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral Harmony -->
+    <!-- Application Structure Plan: The application is designed as a thematic, single-page journey. It starts with a broad introduction, then drills down into fundamentals, architectures, and finally provides a powerful interactive explorer for loss functions. This top-down structure avoids overwhelming the user with technical details upfront. Key interactions include clickable cards for architectures and a filterable grid for loss functions. This design was chosen to transform a dense, linear text document into a self-directed learning tool, where users can explore concepts at their own pace and focus on areas of interest (e.g., filtering loss functions by use case), which is far more usable and engaging than a simple scrollable page. -->
+    <!-- Visualization & Content Choices: 
+        - DL Fundamentals -> Goal: Inform/Organize -> Viz: HTML/CSS diagram of a neural network & training loop -> Interaction: Hover/Click for info -> Justification: Makes abstract concepts tangible and easy to follow. Method: Structured HTML/Tailwind.
+        - Architectures -> Goal: Compare/Inform -> Viz: Interactive card grid -> Interaction: Click to reveal details -> Justification: Neatly organizes a list of items, preventing a long scroll and encouraging focused exploration. Method: Structured HTML/Tailwind + JS.
+        - Convex vs. Non-Convex -> Goal: Compare/Explain -> Viz: Side-by-side line charts -> Interaction: Static visual aid -> Justification: The clearest way to show the geometric difference, which is central to understanding optimization challenges. Library: Chart.js.
+        - Loss Function Lists -> Goal: Explore/Filter/Compare -> Viz: Filterable grid with a dedicated detail view -> Interaction: Click filters to re-render grid, click cards to update detail panel -> Justification: This is the core interactive element, turning a static 40-item list into a dynamic research tool that is highly usable and allows for efficient information retrieval. Method: JS data object + DOM manipulation.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f5f4; /* stone-100 */
+            color: #292524; /* stone-800 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 300px;
+        }
+        .active-nav {
+            color: #f0f9ff; /* light blue */
+            background-color: #0c4a6e; /* sky-900 */
+        }
+        .active-filter {
+            background-color: #0c4a6e; /* sky-900 */
+            color: #ffffff;
+            border-color: #0c4a6e;
+        }
+        .formula {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #e7e5e4; /* stone-200 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #1c1917; /* stone-900 */
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-stone-800 text-stone-100 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <h1 class="text-xl md:text-2xl font-bold text-sky-300">Interactive Guide to Deep Learning</h1>
+                <nav class="hidden md:flex space-x-1">
+                    <a href="#fundamentals" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors">Fundamentals</a>
+                    <a href="#architectures" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors">Architectures</a>
+                    <a href="#loss-landscapes" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors">Loss Landscapes</a>
+                    <a href="#loss-explorer" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors">Loss Function Explorer</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <section id="introduction" class="text-center mb-16 md:mb-24">
+            <h2 class="text-3xl md:text-4xl font-bold text-sky-800 mb-4">Unveiling the World of Deep Learning</h2>
+            <p class="max-w-3xl mx-auto text-lg text-stone-600">
+                This guide provides an interactive journey into the core concepts of Deep Learning. Explore fundamental principles, discover key architectures, and dive deep into the crucial role of loss functions—all in one dynamic, explorable page.
+            </p>
+        </section>
+
+        <section id="fundamentals" class="mb-16 md:mb-24 pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-12 text-sky-800">Deep Learning Fundamentals</h2>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-semibold mb-4 text-stone-700">Core Idea: Artificial Neural Networks</h3>
+                <p class="text-stone-600 mb-8">
+                    Deep Learning is built upon Artificial Neural Networks (ANNs), inspired by the human brain's structure. These networks consist of interconnected 'neurons' organized in layers. Information flows through these layers, allowing the network to learn complex patterns and representations from data automatically, without manual feature engineering.
+                </p>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h4 class="text-xl font-semibold mb-4 text-stone-700">The Training Loop</h4>
+                        <p class="text-stone-600 mb-6">Models learn iteratively. Data is passed forward to make a prediction, the error is calculated with a loss function, and this error is propagated backward to adjust the network's internal weights. This cycle, powered by an optimizer, is repeated thousands of times to minimize the error.</p>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-4 p-3 bg-stone-100 rounded-lg">
+                                <span class="flex-shrink-0 bg-sky-700 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">1</span>
+                                <div><strong class="text-sky-800">Forward Propagation:</strong> Input data flows through the network to generate a prediction.</div>
+                            </div>
+                            <div class="text-center text-2xl text-stone-400">↓</div>
+                            <div class="flex items-center gap-4 p-3 bg-stone-100 rounded-lg">
+                                <span class="flex-shrink-0 bg-sky-700 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">2</span>
+                                <div><strong class="text-sky-800">Loss Calculation:</strong> The prediction's error is quantified using a loss function.</div>
+                            </div>
+                            <div class="text-center text-2xl text-stone-400">↓</div>
+                            <div class="flex items-center gap-4 p-3 bg-stone-100 rounded-lg">
+                                <span class="flex-shrink-0 bg-sky-700 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">3</span>
+                                <div><strong class="text-sky-800">Backpropagation:</strong> The error is propagated backward to calculate gradients for all weights.</div>
+                            </div>
+                            <div class="text-center text-2xl text-stone-400">↓</div>
+                            <div class="flex items-center gap-4 p-3 bg-stone-100 rounded-lg">
+                                <span class="flex-shrink-0 bg-sky-700 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">4</span>
+                                <div><strong class="text-sky-800">Optimization:</strong> An optimizer updates the weights to reduce the loss.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center justify-center p-4">
+                         <div class="text-center font-semibold text-stone-600 mb-2">Input Layer</div>
+                        <div class="flex justify-center gap-2 mb-2">
+                             <div class="w-6 h-6 bg-sky-200 rounded-full"></div>
+                             <div class="w-6 h-6 bg-sky-200 rounded-full"></div>
+                             <div class="w-6 h-6 bg-sky-200 rounded-full"></div>
+                        </div>
+                        <div class="text-2xl text-stone-400">↓</div>
+                         <div class="text-center font-semibold text-stone-600 my-2">Hidden Layers</div>
+                        <div class="flex justify-center gap-4 mb-2">
+                             <div class="w-8 h-8 bg-sky-400 rounded-full"></div>
+                             <div class="w-8 h-8 bg-sky-400 rounded-full"></div>
+                             <div class="w-8 h-8 bg-sky-400 rounded-full"></div>
+                             <div class="w-8 h-8 bg-sky-400 rounded-full"></div>
+                        </div>
+                         <div class="flex justify-center gap-4 mb-2">
+                             <div class="w-8 h-8 bg-sky-400 rounded-full"></div>
+                             <div class="w-8 h-8 bg-sky-400 rounded-full"></div>
+                             <div class="w-8 h-8 bg-sky-400 rounded-full"></div>
+                             <div class="w-8 h-8 bg-sky-400 rounded-full"></div>
+                        </div>
+                        <div class="text-2xl text-stone-400">↓</div>
+                        <div class="text-center font-semibold text-stone-600 my-2">Output Layer</div>
+                        <div class="flex justify-center gap-8">
+                             <div class="w-10 h-10 bg-sky-600 rounded-full"></div>
+                             <div class="w-10 h-10 bg-sky-600 rounded-full"></div>
+                        </div>
+                        <p class="mt-4 text-center text-stone-500 italic">A simple multi-layer network visualization.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="architectures" class="mb-16 md:mb-24 pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-12 text-sky-800">Key Architectures</h2>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <p class="text-stone-600 text-center max-w-2xl mx-auto mb-8">Deep Learning utilizes various specialized architectures tailored for different types of data and tasks. Click on a card below to learn more about some of the most influential types.</p>
+                <div id="architectures-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8"></div>
+                <div id="architecture-details" class="p-6 bg-stone-100 rounded-lg min-h-[150px] transition-all duration-300">
+                    <p class="text-stone-500 italic text-center">Select an architecture above to see details.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="loss-landscapes" class="mb-16 md:mb-24 pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-12 text-sky-800">The Landscape of Loss Functions</h2>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <p class="text-stone-600 max-w-3xl mx-auto text-center mb-10">A loss function is a method of evaluating how well your algorithm models your dataset. It defines the "landscape" our optimizer must navigate to find the best set of weights. The shape of this landscape—either convex or non-convex—has profound implications for training.</p>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-4 text-center text-stone-700">Convex Landscape</h3>
+                        <div class="chart-container">
+                            <canvas id="convexChart"></canvas>
+                        </div>
+                        <p class="mt-4 text-stone-600">A convex function has a single, global minimum. This means any local minimum found is guaranteed to be the best possible solution. Optimization is straightforward, like a ball rolling to the bottom of a simple bowl.</p>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-4 text-center text-stone-700">Non-Convex Landscape</h3>
+                        <div class="chart-container">
+                            <canvas id="nonConvexChart"></canvas>
+                        </div>
+                        <p class="mt-4 text-stone-600">A non-convex function has multiple local minima and saddle points. Deep learning models create highly non-convex landscapes. Optimizers might get "stuck" in a sub-optimal valley, though in practice, these local minima often yield excellent results.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="loss-explorer" class="pt-16 -mt-16">
+            <h2 class="text-3xl font-bold text-center mb-4 text-sky-800">Loss Function Explorer</h2>
+            <p class="text-stone-600 max-w-3xl mx-auto text-center mb-12">Dive into the most common loss functions used in Deep Learning. Use the filters to switch between Convex and Non-Convex types and to narrow down by common use-cases. Click any card for a detailed explanation.</p>
+            
+            <div class="bg-white p-6 rounded-xl shadow-lg sticky top-16 z-40 mb-8">
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <div>
+                        <span class="font-semibold mr-3 text-stone-600">Type:</span>
+                        <div id="type-filters" class="inline-flex rounded-md shadow-sm" role="group"></div>
+                    </div>
+                    <div>
+                        <span class="font-semibold mr-3 text-stone-600">Use Case:</span>
+                        <select id="use-case-filter" class="rounded-md border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500">
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div id="loss-function-grid" class="lg:col-span-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 self-start max-h-[80vh] overflow-y-auto pr-2">
+                    <p class="text-stone-500 italic text-center col-span-full">Loading loss functions...</p>
+                </div>
+
+                <div id="loss-function-details" class="lg:col-span-2 bg-white p-8 rounded-xl shadow-lg sticky top-40 self-start">
+                     <p class="text-stone-500 italic text-center py-20">Select a loss function from the left to see details.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-800 text-stone-400 mt-16 py-6">
+        <div class="container mx-auto text-center px-4">
+            <p>&copy; 2025 Interactive Deep Learning Guide. All information presented for educational purposes.</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const architecturesData = [
+        { name: 'Feedforward (FNN)', description: 'The most basic ANN. Information moves in one direction, from input to output, with no loops. Forms the basis for many other complex networks.' },
+        { name: 'Convolutional (CNN)', description: 'Specialized for grid-like data, such as images. Uses convolutional layers to automatically learn hierarchical features like edges, shapes, and objects.' },
+        { name: 'Recurrent (RNN)', description: 'Designed for sequential data like text or time series. Contains loops that allow information to persist, giving it a form of "memory".' },
+        { name: 'LSTM', description: 'An advanced type of RNN that solves the vanishing gradient problem, enabling it to learn long-range dependencies in sequences effectively.' },
+        { name: 'GANs', description: 'Consists of two competing networks: a Generator that creates data and a Discriminator that evaluates it. Used for generating realistic images, art, and more.' },
+        { name: 'Transformers', description: 'A revolutionary architecture that uses a "self-attention" mechanism to weigh the importance of different parts of input data. Dominant in modern NLP.' },
+        { name: 'Autoencoders', description: 'Unsupervised networks that learn efficient data codings. An encoder compresses the data, and a decoder reconstructs it, useful for dimensionality reduction.' },
+    ];
+
+    const archGrid = document.getElementById('architectures-grid');
+    const archDetails = document.getElementById('architecture-details');
+
+    architecturesData.forEach((arch, index) => {
+        const card = document.createElement('button');
+        card.className = 'p-4 text-center bg-stone-100 hover:bg-sky-100 rounded-lg shadow-sm transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500';
+        card.textContent = arch.name;
+        card.addEventListener('click', () => {
+            archDetails.innerHTML = `<h4 class="text-xl font-semibold mb-2 text-sky-800">${arch.name}</h4><p class="text-stone-600">${arch.description}</p>`;
+            document.querySelectorAll('#architectures-grid button').forEach(btn => btn.classList.remove('bg-sky-200', 'ring-2', 'ring-sky-500'));
+            card.classList.add('bg-sky-200', 'ring-2', 'ring-sky-500');
+        });
+        archGrid.appendChild(card);
+    });
+
+    const convexData = Array.from({length: 21}, (_, i) => i - 10);
+    const nonConvexData = Array.from({length: 21}, (_, i) => (i - 10) * 0.5);
+
+    new Chart(document.getElementById('convexChart'), {
+        type: 'line',
+        data: {
+            labels: convexData,
+            datasets: [{
+                label: 'Convex Function',
+                data: convexData.map(x => x*x),
+                borderColor: '#0284c7', // sky-600
+                backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                tension: 0.1,
+                fill: true,
+                pointRadius: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { display: false }, y: { display: false } }
+        }
+    });
+
+    new Chart(document.getElementById('nonConvexChart'), {
+        type: 'line',
+        data: {
+            labels: nonConvexData,
+            datasets: [{
+                label: 'Non-Convex Function',
+                data: nonConvexData.map(x => Math.pow(x, 4) - 5 * Math.pow(x, 2)),
+                borderColor: '#be123c', // rose-700
+                backgroundColor: 'rgba(190, 18, 60, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { display: false }, y: { display: false } }
+        }
+    });
+    
+    const lossFunctions = [
+      { name: 'Mean Squared Error (MSE)', type: 'Convex', useCase: 'Regression', formula: 'L(y, ŷ) = (1/N) * Σ(yᵢ - ŷᵢ)²', description: 'Measures the average squared difference between predicted and actual values. Very sensitive to outliers due to the squaring term.' },
+      { name: 'Mean Absolute Error (MAE)', type: 'Convex', useCase: 'Regression', formula: 'L(y, ŷ) = (1/N) * Σ|yᵢ - ŷᵢ|', description: 'Measures the average absolute difference. It is less sensitive to outliers compared to MSE.' },
+      { name: 'Huber Loss', type: 'Convex', useCase: 'Regression', formula: 'Combination of MSE for small errors and MAE for large errors.', description: 'A robust loss function that combines the best properties of MSE and MAE. Less sensitive to outliers than MSE but still differentiable at 0.' },
+      { name: 'Log-Cosh Loss', type: 'Convex', useCase: 'Regression', formula: 'L(y, ŷ) = Σ log(cosh(ŷᵢ - yᵢ))', description: 'A smoother version of MSE which is twice differentiable everywhere, providing a more stable gradient.' },
+      { name: 'Hinge Loss', type: 'Convex', useCase: 'Classification', formula: 'L(y, ŷ) = max(0, 1 - y * ŷ)', description: 'Typically used for "maximum-margin" classifiers like Support Vector Machines (SVMs). Penalizes incorrect predictions and those within the margin.' },
+      { name: 'Binary Cross-Entropy', type: 'Convex', useCase: 'Classification', formula: 'L = -[y log(ŷ) + (1-y) log(1-ŷ)]', description: 'The go-to loss for binary classification problems. It heavily penalizes confident but incorrect predictions.' },
+      { name: 'Categorical Cross-Entropy', type: 'Convex', useCase: 'Classification', formula: 'L = -Σ yᵢ log(ŷᵢ)', description: 'An extension of binary cross-entropy for multi-class classification. The most common choice for problems with more than two classes.' },
+      { name: 'Poisson NLL Loss', type: 'Convex', useCase: 'Regression', formula: 'L(ŷ, y) = ŷ - y log(ŷ)', description: 'Used for regression tasks where the target variable represents count data (non-negative integers).' },
+      { name: 'NLLLoss', type: 'Convex', useCase: 'Classification', formula: 'L = -Σ ŷ_{i, y_i}', description: 'Calculates the negative log likelihood. Often used with a log-softmax output layer, effectively becoming categorical cross-entropy.' },
+      { name: 'KL Divergence', type: 'Convex', useCase: 'Generative Models', formula: 'Dₖₗ(P || Q) = Σ P(i) log(P(i)/Q(i))', description: 'Measures the difference between two probability distributions. Crucial for Variational Autoencoders (VAEs).' },
+      { name: 'Smooth L1 Loss', type: 'Convex', useCase: 'Object Detection', formula: 'Same as Huber Loss.', description: 'A robust choice for bounding box regression in object detection, as it is less sensitive to large errors in coordinate predictions.' },
+      { name: 'Contrastive Loss', type: 'Convex', useCase: 'Similarity Learning', formula: 'L = (1-Y)½(D)² + (Y)½(max(0, m-D))²', description: 'Used to learn embeddings by pushing dissimilar pairs apart and pulling similar pairs together in the embedding space.' },
+      { name: 'Triplet Loss', type: 'Convex', useCase: 'Similarity Learning', formula: 'L = max(0, d(a,p) - d(a,n) + m)', description: 'Pulls an "anchor" closer to a "positive" sample and pushes it away from a "negative" sample by a certain margin.' },
+      { name: 'Wasserstein Loss', type: 'Convex', useCase: 'Generative Models', formula: 'W(P, Q) = inf E[||x-y||]', description: 'Also known as Earth Mover\'s Distance. Used in WGANs to provide more stable training by measuring the distance between data distributions.' },
+      { name: 'Cosine Proximity Loss', type: 'Convex', useCase: 'Similarity Learning', formula: 'L = 1 - cosine_similarity(A, B)', description: 'Measures the angle between two embedding vectors. Useful when the magnitude of the vectors is not important, only their orientation.' },
+      { name: 'RankNet Loss', type: 'Convex', useCase: 'Ranking', formula: 'L = -log(σ(sᵢ - sⱼ))', description: 'A probabilistic loss function used in learning-to-rank applications, such as search result ordering.' },
+      { name: 'Square Hinge Loss', type: 'Convex', useCase: 'Classification', formula: 'L = max(0, 1 - y * ŷ)²', description: 'A squared variant of the Hinge Loss which is smoother and penalizes margin violations more heavily.' },
+      { name: 'Log-Logistic Loss', type: 'Convex', useCase: 'Classification', formula: 'L = log(1 + exp(-y * f(x)))', description: 'A smooth, convex loss function used in logistic regression and other binary classification settings.' },
+      { name: 'Squared Euclidean Distance', type: 'Convex', useCase: 'Regression', formula: '||y - ŷ||²₂', description: 'Functionally identical to MSE, often used in the context of autoencoders to measure reconstruction error.' },
+      { name: 'Isotonic Regression Loss', type: 'Convex', useCase: 'Regression', formula: 'Minimize Σ(yᵢ - ŷᵢ)² subject to ŷ₁ ≤ ŷ₂ ≤ ...', description: 'Used for fitting a non-decreasing free-form line to data. Useful for probability calibration.' },
+      { name: 'Adversarial Loss', type: 'Non-Convex', useCase: 'Generative Models', formula: 'minₒ(G) maxₒ(D) V(D,G)', description: 'A minimax game between a generator and a discriminator in a GAN. The landscape is inherently non-convex and complex to navigate.' },
+      { name: 'CTC Loss', type: 'Non-Convex', useCase: 'Sequence Modeling', formula: 'Sums over all possible alignments of input to output.', description: 'Connectionist Temporal Classification. Handles sequence problems (like speech recognition) where the alignment between input and output is unknown.' },
+      { name: 'Focal Loss', type: 'Non-Convex', useCase: 'Object Detection', formula: 'L = -(1 - pₜ)ᵞ log(pₜ)', description: 'Modifies cross-entropy to down-weight the loss for well-classified examples, forcing the model to focus on hard, misclassified examples.' },
+      { name: 'Dice Loss', type: 'Non-Convex', useCase: 'Image Segmentation', formula: 'L = 1 - (2 * |Y ∩ Ŷ|) / (|Y| + |Ŷ|)', description: 'Directly optimizes the Dice coefficient, a common metric for segmentation tasks. It is very effective for imbalanced class distributions.' },
+      { name: 'Tversky Loss', type: 'Non-Convex', useCase: 'Image Segmentation', formula: 'Generalization of Dice Loss.', description: 'A more general version of the Dice loss that provides a better trade-off between false positives and false negatives.' },
+      { name: 'IoU Loss', type: 'Non-Convex', useCase: 'Object Detection', formula: 'L = 1 - IoU(A, B)', description: 'Intersection over Union. Directly optimizes the primary evaluation metric for object detection and segmentation tasks.' },
+      { name: 'YOLO Loss', type: 'Non-Convex', useCase: 'Object Detection', formula: 'Multi-part: coordinate, confidence, and class loss.', description: 'A complex, multi-component loss function used in the YOLO family of real-time object detectors.' },
+      { name: 'Perceptual Loss', type: 'Non-Convex', useCase: 'Image Generation', formula: 'Measures feature distance in a pre-trained CNN.', description: 'Instead of comparing pixels, it compares high-level features from a pre-trained network (like VGG), leading to more perceptually pleasing results.' },
+      { name: 'Total Variation Loss', type: 'Non-Convex', useCase: 'Image Generation', formula: 'Sum of squared differences between adjacent pixels.', description: 'A regularization term that encourages spatial smoothness in generated images, reducing noise.' },
+      { name: 'InfoNCE Loss', type: 'Non-Convex', useCase: 'Self-Supervised', formula: 'Contrastive loss based on Noise Contrastive Estimation.', description: 'A core component of modern self-supervised learning. It pulls different augmented views of an image together while pushing other images apart.' },
+      { name: 'Center Loss', type: 'Non-Convex', useCase: 'Similarity Learning', formula: 'L = Σ ||xᵢ - c_{yᵢ}||²₂', description: 'Learns a center for each class and penalizes the distance of features to their corresponding class center, reducing intra-class variation.' },
+      { name: 'Triplet Margin Loss', type: 'Non-Convex', useCase: 'Similarity Learning', formula: 'Same as Triplet Loss, but applied in a non-convex deep learning context.', description: 'A specific application of the triplet loss idea within deep architectures like FaceNet to learn powerful embeddings.' },
+      { name: 'Policy Gradient Loss', type: 'Non-Convex', useCase: 'Reinforcement Learning', formula: 'L = -E[Σ log π(a|s) * A]', description: 'A family of loss functions used to train agents in reinforcement learning by directly optimizing the policy to maximize expected rewards.' },
+      { name: 'CTC Loss for ASR', type: 'Non-Convex', useCase: 'Sequence Modeling', formula: 'Same as CTC Loss, specific to speech.', description: 'A specific and critical application of CTC loss for Automatic Speech Recognition (ASR), where audio is an unsegmented sequence.' },
+      { name: 'Label Smoothing', type: 'Non-Convex', useCase: 'Classification', formula: 'Modifies one-hot labels to be soft.', description: 'A regularization technique applied to cross-entropy that prevents the model from becoming overconfident, improving generalization.' },
+      { name: 'Ranking Loss', type: 'Non-Convex', useCase: 'Ranking', formula: 'Family of losses including Margin Ranking Loss.', description: 'Designed to predict relative distances between inputs, ensuring that a correct ranking is produced.' },
+      { name: 'Softmax Loss', type: 'Non-Convex', useCase: 'Classification', formula: 'Combination of Softmax activation and NLL loss.', description: 'The standard final layer and loss for multi-class classification. The Softmax function itself makes the overall loss landscape non-convex.' },
+      { name: 'Sparse Categorical Cross-Entropy', type: 'Non-Convex', useCase: 'Classification', formula: 'Cross-entropy for integer labels.', description: 'A version of categorical cross-entropy that accepts integer class labels instead of one-hot encoded vectors, making it more memory-efficient.' },
+      { name: 'F1 Loss', type: 'Non-Convex', useCase: 'Classification', formula: 'A differentiable approximation of the F1-score.', description: 'Directly optimizes the F1-score (harmonic mean of precision and recall), which is useful for imbalanced datasets where accuracy is misleading.' },
+      { name: 'L1-L2 Regularization', type: 'Non-Convex', useCase: 'Regularization', formula: 'L = L_task + α||θ||₁ + β||θ||₂²', description: 'While not a primary loss function, adding L1/L2 penalties to any task loss in a deep network makes the overall optimization problem non-convex.' }
+    ];
+
+    const typeFiltersContainer = document.getElementById('type-filters');
+    const useCaseFilter = document.getElementById('use-case-filter');
+    const lossGrid = document.getElementById('loss-function-grid');
+    const lossDetails = document.getElementById('loss-function-details');
+
+    let currentType = 'Convex';
+    let currentUseCase = 'All';
+
+    const useCases = ['All', ...new Set(lossFunctions.map(lf => lf.useCase))];
+    
+    useCases.forEach(uc => {
+        const option = document.createElement('option');
+        option.value = uc;
+        option.textContent = uc;
+        useCaseFilter.appendChild(option);
+    });
+
+    ['Convex', 'Non-Convex'].forEach(type => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = type;
+        button.className = 'px-4 py-2 text-sm font-medium text-stone-900 bg-white border border-stone-200 hover:bg-stone-100 focus:z-10 focus:ring-2 focus:ring-sky-700';
+        if (type === 'Convex') {
+            button.classList.add('rounded-l-lg', 'active-filter');
+        } else {
+            button.classList.add('rounded-r-lg');
+        }
+        button.addEventListener('click', () => {
+            currentType = type;
+            document.querySelectorAll('#type-filters button').forEach(btn => btn.classList.remove('active-filter'));
+            button.classList.add('active-filter');
+            renderLossFunctions();
+        });
+        typeFiltersContainer.appendChild(button);
+    });
+    
+    useCaseFilter.addEventListener('change', (e) => {
+        currentUseCase = e.target.value;
+        renderLossFunctions();
+    });
+
+    function renderLossFunctions() {
+        lossGrid.innerHTML = '';
+        const filtered = lossFunctions.filter(lf => {
+            const typeMatch = lf.type === currentType;
+            const useCaseMatch = currentUseCase === 'All' || lf.useCase === currentUseCase;
+            return typeMatch && useCaseMatch;
+        });
+
+        if (filtered.length === 0) {
+            lossGrid.innerHTML = `<p class="text-stone-500 italic text-center col-span-full">No loss functions match the current filters.</p>`;
+            return;
+        }
+
+        filtered.forEach(lf => {
+            const card = document.createElement('button');
+            card.className = 'p-4 text-left bg-stone-50 hover:bg-sky-100 rounded-lg shadow-sm transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500';
+            card.innerHTML = `<h4 class="font-semibold text-sky-800">${lf.name}</h4><p class="text-sm text-stone-500">${lf.useCase}</p>`;
+            card.addEventListener('click', () => {
+                lossDetails.innerHTML = `
+                    <h3 class="text-2xl font-bold text-sky-800 mb-2">${lf.name}</h3>
+                    <div class="flex items-center gap-4 mb-4 text-sm">
+                        <span class="font-semibold px-2 py-1 rounded ${lf.type === 'Convex' ? 'bg-green-100 text-green-800' : 'bg-rose-100 text-rose-800'}">${lf.type}</span>
+                        <span class="font-semibold px-2 py-1 rounded bg-stone-200 text-stone-700">${lf.useCase}</span>
+                    </div>
+                    <p class="text-stone-600 mb-4">${lf.description}</p>
+                    <h4 class="font-semibold text-stone-700 mb-2">Formula:</h4>
+                    <div class="formula">${lf.formula}</div>
+                `;
+                 document.querySelectorAll('#loss-function-grid button').forEach(btn => btn.classList.remove('bg-sky-200', 'ring-2', 'ring-sky-500'));
+                card.classList.add('bg-sky-200', 'ring-2', 'ring-sky-500');
+            });
+            lossGrid.appendChild(card);
+        });
+    }
+
+    renderLossFunctions();
+
+});
+</script>
+</body>
+</html>
+ "Initial commit of the Deep Learning guide"
